@@ -1,26 +1,39 @@
-# Digital Polymers: Thermally Programmable Viscoelastic Metamaterials
+# Digital polymers: Thermally Programmable Viscoelastic Metamaterials
 
-Code and data for the manuscript *"Digital polymers: Thermally Programmable Viscoelastic Metamaterials"* (npj Computational Materials, under revision).
-Model: 6x6 pixel Abaqus/Standard unit cell (`SampleConfig03.inp`, C3D8R), direct steady-state dynamics at 1 Hz, per-pixel material state Soft / Visco / Stiff, homogenized E' and tan(delta).
+Code for the paper *"Digital polymers: Thermally Programmable Viscoelastic Metamaterials"* by Rayehe Karimi Mahabadi, Yang Weng, Richard Sheridan, Xiaoyue Ni and L. Catherine Brinson, *npj Computational Materials*.
+
+**Data:** the simulation and experimental data (all sampled designs, optimization populations and experimental results) are in the Duke Research Data Repository: https://doi.org/10.7924/r4r602 (see also `Link_to_data.txt`). Folders 00–04 here have the same names as the folders of the dataset.
+
+## Model
+
+Each design is a 6 × 6 grid of 3 mm pixels in an 18 mm × 18 mm × 0.3 mm film of the PETMP-TATATO (PT) polymer. Each pixel is in one of three states: Soft (80 °C), Visco (55 °C) or Stiff (30 °C). The effective storage modulus E′ and loss tangent tan δ of a design are computed by finite element homogenization in Abaqus/Standard (direct steady-state dynamics at 1 Hz, C3D8R elements).
 
 ## Folders
 
-| Folder | Manuscript | Contents |
+| Folder | In the paper | Contents |
 |---|---|---|
-| `00_Common_and_Material/` | Sec. 2, Fig. 2 | `SampleConfig03.inp` (base model), `ConfigRun.py` (Abaqus ODB homogenization: S11/E11 sums), DMA master-curve data (`MasterCurve.xlsx`, `PETMP-TATATO OLD wide bar*.xls`), master-curve scripts |
-| `01_Design_Space_Triangle/` | Figs. 4-6, Appendix D | `Modeling.m` + `ConfigurationsST/SV/VT.m` (Hamming-stratified sampling of binary designs, `rng(1)`), plotting (`NewPlotResults.m`, `GetConfigData.m`), `data/` = **10,131 result files** (3,377 per pair: `STConfig*.mat` Soft-Stiff, `SVConfig*.mat` Soft-Visco, `VTConfig*.mat` Visco-Stiff; fields `Storage`, `Loss` in Pa, `freq`, `config`, `configMatrix`), `envelope_csv/` (envelope-convergence data, Appendix D) |
-| `02_Ternary_Optimization/` | Figs. 8-9, Table 1, Appendix E | NSGA-II (`NSGA2.m` + operators, `Modeling_SVT.m`), `OptimizationData/<target>/NSGA2_Population_1..10.mat` for the five targets, plotting (`PlotNSGA2.m`, `PlotTrinaryDesign.m`), `NSGA2_Seed_Study/` = independent-seed repeats |
-| `03_Experimental_Validation/` | Figs. 10-11, 13, Appendix F | experiment model from IR temperature maps (`Updated_Experiment_ViscoelsaticModel.m`, `ExperimentViscoelasticConfigs.m`), `Experiment_Run_ReviewerStudy/` = Python port (`gen_inp.py`), run scripts and homogenized results |
-| `04_Review_Studies/` | Appendices A-C, F | mesh sensitivity, temperature-gradient studies (viscoelastic and visco/stiff), circular-heater study, heater-pitch / gradient-length study (scripts, summary csv, figures) |
+| `00_Common_and_Material/` | Fig. 2; Methods | `SampleConfig03.inp`: base Abaqus model of the 6 × 6 design. `ConfigRun.py`: homogenization of E′ and tan δ from the Abaqus output. DMA data and master curves of PT, and the scripts that build and plot the master curves. |
+| `01_Design_Space_Triangle/` | Figs. 4–5; Supplementary Notes 1–2 | `Modeling.m` and `ConfigurationsST/SV/VT.m`: sampling of the binary designs (3,376 per state pair) and the Abaqus runs. `GetConfigData.m`, `NewPlotResults.m`, `PlotConfigurations.m`: plotting. `triangle_summary.csv`: E′ and E″ of all 10,128 binary designs. `envelope_csv/`: property envelopes (Supplementary Note 1). `plot_5050.py`: figures of the designs with equal volume fractions of two states (Supplementary Note 2). |
+| `02_Ternary_Optimization/` | Figs. 8–9, Table 1; Supplementary Notes 3–4 | `NSGA2.m` with its operators (`Crossover.m`, `Mutate.m`, `Neighbor.m`, `NonDominatedSorting.m`, `CalcCrowdingDistance.m`, `SortPopulation.m`, `Dominates.m`) and `Modeling_SVT.m` for three-state designs. `PlotNSGA2.m`, `PlotTrinaryDesign.m`: plotting. `RunDM.sh`: cluster job script. `NSGA2_Seed_Study/`: repeated runs with different random seeds (Supplementary Note 4). |
+| `03_Experimental_Validation/` | Figs. 10–11, Table 2; Supplementary Note 7 | `Updated_Experiment_ViscoelsaticModel.m`, `ExperimentViscoelasticConfigs.m`: finite element model of the heated PT film built from the measured infrared temperature maps. `ExperimentConfigHomogenization.py`: homogenization. `Simulation_Experiment_Histograms.m`: comparison plots. `Experiment_Run_ReviewerStudy/`: run scripts and homogenized results of the film simulations. |
+| `04_Review_Studies/` | Supplementary Notes 6 and 8 | `Heater_Pitch_Gradient_Study/`: effect of lateral heat spreading (Supplementary Note 6). `Mesh_Sensitivity/`: mesh convergence (Supplementary Note 8). `Temperature_Gradient_Viscoelastic/`, `Temperature_Gradient_ViscoStiff_Small/`, `Circular_Heater_Study/`: additional studies of non-uniform pixel temperatures. |
+| `05_3D_Printed/` | Figs. 12–14 | `masterCurves_3DPrint.m`: writes the viscoelastic properties of VeroCyan and Agilus30 for Abaqus from their master curves (master-curve and shift-factor files included). `PlotMasterCurve_3DPrint.m`, `TabularViscoelasticMaterial.m`: helper scripts. `Abaqus_inputs/`: template and input files of the printed designs. `ExtractResults_3DPrintSamples.py`: extracts E′ and E″ from the Abaqus results. `Designs/`: pixel map (`.png`) and simulated E′ and E″ at 1 Hz (`.txt`, MPa) of each printed design. |
+
+## Requirements
+
+- Abaqus/Standard 2019 or later
+- MATLAB
+- Python 3 (scripts that read Abaqus results run with `abaqus python`)
 
 ## Running
 
-1. Abaqus 2019+ with MATLAB (R2022a) and Python.
-2. Edit the paths at the top of each script (`UseServer`, `directory`, base folders). Scripts currently contain the authors' Windows/HPC paths.
-3. Generate designs with `Modeling.m` / `Configurations*.m`, run `abaqus job=... interactive`, homogenize with `abaqus python ConfigRun.py`, plot with `NewPlotResults.m`.
+1. The scripts contain the authors' local and cluster paths (for example `C:\Users\BrinsonLab\...` and `/home/rkm41/...`). Change these to your own folders before running.
+2. Generate the designs and their Abaqus input files from `SampleConfig03.inp` with `Modeling.m` (binary designs) or `NSGA2.m` (three-state designs).
+3. Run each input file with `abaqus job=<name> interactive`.
+4. Compute E′ and tan δ with `abaqus python ConfigRun.py`, then plot with the scripts in each folder.
 
-## Notes
+Abaqus output files (`.odb`, `.dat`, `.msg`) are not included; they can be regenerated with the scripts.
 
-- Large Abaqus output (`.odb`, `.inp`, `.dat`, ...) is not included; regenerate from the scripts.
-- Optimization targets are named `<E' in MPa>MPa<tan delta x 10>tandelta`, e.g. `250MPa04tandelta` = (250 MPa, 0.4).
-- The 3D-printed-sample data and master curves are in the repository root (`3D printed/`, `masterCurves_3DPrint.m`, ...).
+## License
+
+MIT License (see `LICENSE`).
