@@ -1,0 +1,4 @@
+Data for "Digital polymers: Thermally Programmable Viscoelastic Metamaterials"
+
+The data supporting the findings of this study are available in the Duke Research Data Repository:
+https://doi.org/10.7924/r4r602
