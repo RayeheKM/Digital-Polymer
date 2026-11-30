@@ -1,0 +1,2 @@
+Frequency	Storage	Loss
+1	578030067.467	105560409.198
